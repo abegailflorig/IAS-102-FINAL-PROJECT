@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Secure Login System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+body {
+  font-family: 'Nunito', sans-serif;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  background: #f0f4f8;
+}
+ 
+/* ── LEFT PANEL ── */
+.left-panel {
+  width: 52%;
+  background: #fff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+ 
+.blob {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50% 60% 55% 45% / 50% 45% 60% 55%;
+  background: radial-gradient(circle at 40% 40%, #d4f0e8 0%, #b2e0cc 60%, #8ecfb4 100%);
+  opacity: 0.55;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: background 0.5s;
+}
+ 
+.blob.insecure-bg {
+  background: radial-gradient(circle at 40% 40%, #fde8e8 0%, #fbc5c5 60%, #f8a0a0 100%);
+}
+ 
+.illustration {
+  position: relative;
+  z-index: 2;
+  width: 340px;
+  height: 320px;
+}
+ 
+.mode-badge {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 20px;
+  z-index: 10;
+  transition: all 0.4s;
+}
+.mode-badge.secure {
+  background: #dcfce7;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+.mode-badge.insecure {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+ 
+.logo {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 10;
+}
+.logo-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2d6a4f, #40916c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.logo-text { line-height: 1.2; }
+.logo-text .uni { font-size: 9px; font-weight: 700; color: #374151; letter-spacing: 1px; text-transform: uppercase; }
+.logo-text .name { font-size: 13px; font-weight: 800; color: #1a3c34; }
+ 
+/* ── RIGHT PANEL ── */
+.right-panel {
+  width: 48%;
+  background: #1d4a3a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 52px;
+  position: relative;
+}
+ 
+.right-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.04) 0%, transparent 50%),
+                    radial-gradient(circle at 20% 80%, rgba(255,255,255,0.03) 0%, transparent 40%);
+  pointer-events: none;
+}
+ 
+.form-box {
+  width: 100%;
+  max-width: 360px;
+  position: relative;
+  z-index: 2;
+}
+ 
+h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 28px;
+}
+ 
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  margin-top: 18px;
+}
+ 
+.input-wrap { position: relative; }
+ 
+.input-wrap input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.input-wrap input::placeholder { color: rgba(255,255,255,0.35); }
+.input-wrap input:focus {
+  border-color: rgba(255,255,255,0.45);
+  background: rgba(255,255,255,0.15);
+}
+ 
+.forgot {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 6px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+ 
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  margin-top: 26px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  background: #3eb489;
+  color: #fff;
+  letter-spacing: 0.3px;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn-primary:hover { background: #34a07a; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+ 
+.btn-secondary {
+  width: 100%;
+  padding: 11px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  background: transparent;
+  color: rgba(255,255,255,0.75);
+  transition: background 0.2s;
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.08); }
+ 
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 6px;
+}
+.divider hr { flex: 1; border: none; border-top: 1px solid rgba(255,255,255,0.1); }
+.divider span { font-size: 11px; color: rgba(255,255,255,0.35); }
+ 
+.register-row {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+}
+.register-row a {
+  color: #5cd4a4;
+  font-weight: 700;
+  text-decoration: none;
+}
+ 
+/* Session buttons row */
+.session-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.session-row button {
+  flex: 1;
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.7);
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.session-row button:hover { background: rgba(255,255,255,0.14); }
+.session-row button.danger {
+  border-color: rgba(239,68,68,0.4);
+  color: #f87171;
+}
+.session-row button.danger:hover { background: rgba(239,68,68,0.15); }
+ 
+/* Status log */
+.log-card {
+  margin-top: 20px;
+  background: rgba(0,0,0,0.25);
+  border-radius: 10px;
+  padding: 12px 14px;
+  max-height: 80px;
+  overflow-y: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #5cd4a4;
+  line-height: 1.6;
+}
+ 
+#toast-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 9999;
+  pointer-events: none;
+}
+.toast {
+  min-width: 320px;
+  max-width: 420px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: all;
+}
+.toast.success { background: #dcfce7; color: #15803d; border-left: 4px solid #22c55e; }
+.toast.error   { background: #fee2e2; color: #b91c1c; border-left: 4px solid #ef4444; }
+.toast.warning { background: #fef9c3; color: #92400e; border-left: 4px solid #f59e0b; }
+.toast-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.toast-body { display: flex; flex-direction: column; gap: 3px; }
+.toast-title { font-size: 14px; font-weight: 800; }
+.toast-msg   { font-size: 12px; font-weight: 600; opacity: 0.85; }
+ 
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+ 
+.footer-row {
+  position: absolute;
+  bottom: 18px;
+  width: calc(100% - 104px);
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: rgba(255,255,255,0.25);
+}
+</style>
+</head>
+<body>
+ 
+<div id="toast-container"></div>
+ 
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="logo">
+    <div class="logo-circle">🛡</div>
+    <div class="logo-text">
+      <div class="uni">Secure System</div>
+      <div class="name">Auth Portal</div>
+    </div>
+  </div>
+ 
+  <div class="blob" id="blob"></div>
+ 
+  <div class="illustration">
+    <!-- SECURE SVG -->
+    <svg id="svg-secure" width="340" height="320" viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="170" cy="295" rx="110" ry="14" fill="#b2dfdb" opacity="0.4"/>
+      <rect x="148" y="210" width="44" height="60" rx="12" fill="#2d6a4f"/>
+      <circle cx="170" cy="195" r="22" fill="#f4a261"/>
+      <path d="M148 188 Q170 168 192 188" fill="#3d2b1f"/>
+      <rect x="108" y="218" width="40" height="14" rx="7" fill="#2d6a4f"/>
+      <rect x="192" y="218" width="40" height="14" rx="7" fill="#2d6a4f"/>
+      <circle cx="108" cy="225" r="9" fill="#f4a261"/>
+      <circle cx="232" cy="225" r="9" fill="#f4a261"/>
+      <rect x="152" y="268" width="16" height="30" rx="8" fill="#1b4332"/>
+      <rect x="172" y="268" width="16" height="30" rx="8" fill="#1b4332"/>
+      <ellipse cx="160" cy="299" rx="12" ry="6" fill="#111"/>
+      <ellipse cx="180" cy="299" rx="12" ry="6" fill="#111"/>
+      <path d="M170 60 L230 90 L230 155 Q230 195 170 215 Q110 195 110 155 L110 90 Z" fill="#40916c" opacity="0.9"/>
+      <path d="M170 75 L218 100 L218 150 Q218 182 170 198 Q122 182 122 150 L122 100 Z" fill="#52b788"/>
+      <path d="M148 140 L163 158 L196 120" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <rect x="234" y="68" width="52" height="44" rx="10" fill="#1b4332"/>
+      <path d="M243 68 L243 55 Q243 34 260 34 Q277 34 277 55 L277 68" stroke="#1b4332" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <circle cx="260" cy="88" r="7" fill="#52b788"/>
+      <rect x="257" y="90" width="6" height="10" rx="3" fill="#52b788"/>
+      <circle cx="82" cy="100" r="5" fill="#f9c74f" opacity="0.9"/>
+      <circle cx="72" cy="140" r="3" fill="#f9c74f" opacity="0.7"/>
+      <circle cx="90" cy="160" r="4" fill="#f9c74f" opacity="0.6"/>
+      <circle cx="264" cy="160" r="4" fill="#f9c74f" opacity="0.8"/>
+      <circle cx="288" cy="135" r="3" fill="#f9c74f" opacity="0.6"/>
+    </svg>
+ 
+    <!-- INSECURE SVG -->
+    <svg id="svg-insecure" width="340" height="320" viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:none">
+      <ellipse cx="170" cy="295" rx="110" ry="14" fill="#ffcdd2" opacity="0.4"/>
+      <rect x="148" y="210" width="44" height="60" rx="12" fill="#b91c1c"/>
+      <path d="M146 196 Q170 168 194 196 L194 225 Q170 240 146 225 Z" fill="#7f1d1d"/>
+      <circle cx="170" cy="195" r="22" fill="#f4a261"/>
+      <rect x="152" y="190" width="16" height="9" rx="4" fill="#111"/>
+      <rect x="172" y="190" width="16" height="9" rx="4" fill="#111"/>
+      <line x1="168" y1="194" x2="172" y2="194" stroke="#111" stroke-width="2"/>
+      <rect x="108" y="218" width="40" height="14" rx="7" fill="#7f1d1d"/>
+      <rect x="192" y="218" width="40" height="14" rx="7" fill="#7f1d1d"/>
+      <circle cx="108" cy="225" r="9" fill="#f4a261"/>
+      <circle cx="232" cy="225" r="9" fill="#f4a261"/>
+      <rect x="152" y="268" width="16" height="30" rx="8" fill="#450a0a"/>
+      <rect x="172" y="268" width="16" height="30" rx="8" fill="#450a0a"/>
+      <ellipse cx="160" cy="299" rx="12" ry="6" fill="#111"/>
+      <ellipse cx="180" cy="299" rx="12" ry="6" fill="#111"/>
+      <path d="M170 60 L230 90 L230 155 Q230 195 170 215 Q110 195 110 155 L110 90 Z" fill="#ef4444" opacity="0.7"/>
+      <path d="M170 75 L218 100 L218 150 Q218 182 170 198 Q122 182 122 150 L122 100 Z" fill="#f87171"/>
+      <path d="M175 90 L162 130 L178 130 L163 175" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <rect x="234" y="68" width="52" height="44" rx="10" fill="#7f1d1d"/>
+      <path d="M243 68 L243 55 Q243 34 260 34 Q277 34 277 55 L277 62" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M277 58 L286 44" stroke="#ef4444" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="260" cy="88" r="7" fill="#f87171"/>
+      <rect x="257" y="90" width="6" height="10" rx="3" fill="#f87171"/>
+      <path d="M82 60 L50 115 L114 115 Z" fill="#f59e0b"/>
+      <rect x="78" y="76" width="8" height="22" rx="3" fill="#fff"/>
+      <circle cx="82" cy="106" r="4" fill="#fff"/>
+      <circle cx="290" cy="100" r="5" fill="#f87171" opacity="0.9"/>
+      <circle cx="300" cy="130" r="3" fill="#f87171" opacity="0.7"/>
+      <circle cx="75" cy="150" r="4" fill="#f87171" opacity="0.6"/>
+      <circle cx="55" cy="130" r="3" fill="#fbbf24" opacity="0.8"/>
+    </svg>
+  </div>
+ 
+  <div id="mode-badge" class="mode-badge secure">🔒 Secure Mode</div>
+</div>
+ 
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="form-box">
+    <h1>Login</h1>
+ 
+    <label class="field-label">Username</label>
+    <div class="input-wrap">
+      <input id="username" type="text" placeholder="Enter your username"/>
+    </div>
+ 
+    <label class="field-label">Password</label>
+    <div class="input-wrap">
+      <input id="password" type="password" placeholder="Enter your password"/>
+    </div> 
+    <button class="btn-primary" onclick="login()">Login to System</button>
+ 
+    <div class="divider"><hr/><span>or</span><hr/></div>
+ 
+    <button class="btn-secondary" onclick="register()">Register New Account</button>
+ 
+    <!-- Session controls -->
+    <div class="session-row">
+      <button onclick="checkStatus()">Check Status</button>
+      <button class="danger" onclick="logout()">Logout</button>
+    </div>
+ 
+    <!-- Log output -->
+    <div class="log-card" id="log"></div>
+  </div>
+</div>
+ 
+<script>
+function showToast(title, message, type = 'error') {
+  const icons = { success: '✔️', error: '🚫', warning: '⚠️' };
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `
+    <span class="toast-icon">${icons[type] || '🔔'}</span>
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      ${message ? `<div class="toast-msg">${message}</div>` : ''}
+    </div>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4500);
+}
+ 
+function setIllustration(secure) {
+  document.getElementById('svg-secure').style.display  = secure ? '' : 'none';
+  document.getElementById('svg-insecure').style.display = secure ? 'none' : '';
+  const badge = document.getElementById('mode-badge');
+  badge.className = 'mode-badge ' + (secure ? 'secure' : 'insecure');
+  badge.textContent = secure ? '🔒 Secure Mode' : '⚠️ Insecure Mode';
+  const blob = document.getElementById('blob');
+  blob.classList.toggle('insecure-bg', !secure);
+  if (!secure) {
+    clearTimeout(window._illustrationTimer);
+    window._illustrationTimer = setTimeout(() => setIllustration(true), 4500);
+  }
+}
+ 
+function isStrongPassword(password) {
+  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/.test(password);
+}
+ 
+function log(message) {
+  const el = document.getElementById('log');
+  el.textContent += message + '\n';
+  el.scrollTop = el.scrollHeight;
+}
+ 
+async function postJSON(url, payload) {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    log(`[${res.status}] ${url}\n${JSON.stringify(data, null, 2)}`);
+    if (data.message) showToast(res.ok ? 'Success' : 'Error', data.message, res.ok ? 'success' : 'error');
+  } catch {
+    showToast('Connection Failed', 'Server error or connection failed.', 'error');
+    log('[ERR] Could not reach server');
+  }
+}
+ 
+async function getJSON(url) {
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    const data = await res.json();
+    log(`[${res.status}] ${url}\n${JSON.stringify(data, null, 2)}`);
+    if (data.message) showToast(res.ok ? 'Status' : 'Error', data.message, res.ok ? 'success' : 'error');
+  } catch {
+    showToast('Connection Failed', 'Server error or connection failed.', 'error');
+    log('[ERR] Could not reach server');
+  }
+}
+ 
+function register() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+ 
+  if (!username || !password) {
+    showToast('Missing Fields', 'Please fill in both username and password.', 'error');
+    return;
+  }
+ 
+  const strong = isStrongPassword(password);
+ 
+  if (strong) {
+    setIllustration(true);
+    showToast('🔒 Secure Account', 'Your password meets all security requirements. Account is protected.', 'success');
+    postJSON('/api/secure/register', { username, password });
+  } else {
+    setIllustration(false);
+    showToast('⚠️ Insecure Account', 'Weak password! Use 8+ chars with uppercase, lowercase, number & symbol.', 'warning');
+    postJSON('/api/insecure/register', { username, password });
+  }
+}
+ 
+function login() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  if (!username || !password) {
+    showToast('Missing Fields', 'Please fill in both username and password.', 'error');
+    return;
+  }
+  postJSON('/api/secure/login', { username, password });
+}
+ 
+function logout() { postJSON('/api/logout', {}); }
+function checkStatus() { getJSON('/api/status'); }
+</script>
+</body>
+</html>
